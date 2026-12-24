@@ -30,3 +30,11 @@ Simulation playback, stop, reset, step and speed controls are disabled with expl
 ## Project structure cleanup
 
 Removed the unreferenced legacy root UI scripts and stylesheet after confirming the active HTML entry is Vite's React entry. Moved the reusable dialog to `src/components/dialogs/Modal.tsx` and application CSS to `src/styles/app.css`. Kept domain types in `src/types/model.ts`, enabled TypeScript unused-local checking, and removed dead save/download helpers that no longer had callers. See README for the current source map.
+
+## Canvas and navigation behavior
+
+Navigation dropdowns are controlled by one React state value, close on outside pointer input or Escape, and are positioned from their trigger within viewport bounds. Place creation uses collision-checked grid candidates based on room footprints. Camera fit derives zoom and center from all place bounds; wheel and toolbar zoom preserve the world coordinate under the cursor or viewport center. Place dimensions remain model-space values. Labels use readable screen-space type, collision suppression, and off-screen filtering.
+
+## Verification note
+
+The production TypeScript/Vite build passes. A local headless browser run exercised repeated Menu/Create/Assignments switching, Escape and outside-click closing, viewport-clamped menu positioning, creation and spacing of an 18-place layout, toolbar and wheel zoom, Fit-to-view without changing model dimensions, manual dragging, and connection creation.
