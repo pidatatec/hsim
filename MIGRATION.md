@@ -13,7 +13,7 @@ The provided `index.html` references `js/engine/*`, `js/model/*`, reporting modu
 3. Build reusable native dialogs for place/staff editing, settings, imports, persistence, and confirmations.
 4. Render a typed floor plan on canvas with grid, zoom, pan, place movement, selection, and connections.
 5. Implement staff lists and assignment workflows, model settings, browser/file save and load, CSV staff import/export, and themes.
-6. Keep the clock controls visible but identify them as workspace-clock controls while the engine is unavailable. Do not display fabricated patient-flow charts or export fabricated result rows.
+6. Keep run controls visible and derive displayed patient-flow information from the frontend demo engine's processed events. Do not display fabricated patient-flow charts or export fabricated result rows.
 
 ## Phase 8: verification
 
@@ -25,7 +25,7 @@ The existing React layout was refined in place: clearer header/navigation alignm
 
 ## Latest refinement
 
-Simulation playback, stop, reset, step and speed controls are disabled with explanations while the engine is absent. Demo models are shown as unavailable rather than offered as an action. Connect now toggles an active state and gives explicit two-step instructions. New places are arranged on a visible canvas grid, and a resize observer redraws the canvas as the workspace changes size. Sidebar spacing was reduced.
+Before the frontend demo engine was added, simulation playback, stop, reset, step and speed controls were disabled while the engine was absent. Demo models remain unavailable because no demo-model source was supplied. Connect toggles an active state and gives explicit two-step instructions. New places are arranged on a visible canvas grid, and a resize observer redraws the canvas as the workspace changes size. Sidebar spacing was reduced.
 
 ## Project structure cleanup
 
@@ -38,3 +38,11 @@ Navigation dropdowns are controlled by one React state value, close on outside p
 ## Verification note
 
 The production TypeScript/Vite build passes. A local headless browser run exercised repeated Menu/Create/Assignments switching, Escape and outside-click closing, viewport-clamped menu positioning, creation and spacing of an 18-place layout, toolbar and wheel zoom, Fit-to-view without changing model dimensions, manual dragging, and connection creation.
+
+## Frontend demo simulation engine
+
+The React app now includes a modular, frontend-only demo engine in `src/simulation/`. Runtime patients, queues, clock, events and derived counters remain separate from the persisted hospital model. The engine uses model places, links, generator intervals and hours, flow probabilities, staff assignments, service settings, bed groups, nurse ratios and shifts. Staff service values convert doctor/nurse minutes and technician/admin seconds into internal seconds. OPD and lab use place `avg` minutes; pharmacy uses a five-minute configured demo default. Night shifts span 22:00 through 06:00.
+
+Only shortest paths through saved connections are followed. Unreachable required stages are marked blocked rather than skipped. Patients who cannot access ward capacity remain queued. Ward admissions require a vacant configured bed and enough assigned nurses on shift under the ward ratio. The canvas displays patient status markers; the Live panel and CSV export derive information from engine state and recorded events.
+
+Play toggles simulation playback, Stop pauses, Reset restores the configured start state and seed, Step advances one simulation minute, and the speed slider sets simulated seconds per real second. The UI identifies this as a frontend demo, not a clinically validated hospital operations model. Focused engine tests run with `npm test` and cover route selection, FIFO queue safety, shift boundaries, ward staffing/capacity, service-time unit conversion, and seeded determinism.
