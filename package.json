@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "test": "rolldown tests/simulation.test.ts --platform node --format esm --file .test-build/simulation.test.mjs && node tests/run.mjs"
+    "test": "rolldown tests/testSuite.ts --platform node --format esm --file .test-build/testSuite.mjs && node .test-build/testSuite.mjs"
   },
   "dependencies": {
     "lucide-react": "^1.96.0",

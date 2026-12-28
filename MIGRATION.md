@@ -46,3 +46,11 @@ The React app now includes a modular, frontend-only demo engine in `src/simulati
 Only shortest paths through saved connections are followed. Unreachable required stages are marked blocked rather than skipped. Patients who cannot access ward capacity remain queued. Ward admissions require a vacant configured bed and enough assigned nurses on shift under the ward ratio. The canvas displays patient status markers; the Live panel and CSV export derive information from engine state and recorded events.
 
 Play toggles simulation playback, Stop pauses, Reset restores the configured start state and seed, Step advances one simulation minute, and the speed slider sets simulated seconds per real second. The UI identifies this as a frontend demo, not a clinically validated hospital operations model. Focused engine tests run with `npm test` and cover route selection, FIFO queue safety, shift boundaries, ward staffing/capacity, service-time unit conversion, and seeded determinism.
+
+## Staff tab empty states and responsive layout
+
+Staff filters now show role-specific empty-state text and descriptions. The All filter's Add staff action opens a role selector before reusing the existing staff form; individual role filters open that role's existing form directly. The list continues to filter by role. The sidebar and panel content now enforce shrink-safe widths, the filter row scrolls horizontally when needed, and empty-state copy wraps and stays centered without causing horizontal overflow. Staff filter and empty-state coverage is included in `npm test`.
+
+## Staff assignment form values
+
+Configuration selects now initialize from the form target and retain the user's native selection for `FormData` submission. Staff assignment options store place IDs, and role-specific eligible locations match the Assign workflow. Empty assignment values normalize to `null`; selected IDs normalize to numbers. The Staff tab resolves numeric IDs to place names and distinguishes an unknown/deleted place ID from an unassigned record. Browser autosave and model JSON save/load continue to persist the numeric `assigned` field. Regression tests cover OPD, ward, lab and pharmacy assignments, editing, null handling, ID zero, JSON round trips, and Assignments menu selection modes.
