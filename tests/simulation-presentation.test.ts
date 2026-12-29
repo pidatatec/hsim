@@ -1,4 +1,4 @@
-import { spreadPatientMarkers, staffSymbolForRole } from '../src/components/canvas/simulationPresentation';
+import { consultationWaitingPositions, spreadPatientMarkers, staffSymbolForRole } from '../src/components/canvas/simulationPresentation';
 import type { Role } from '../src/types/model';
 
 function assert(condition: unknown, message: string): asserts condition {
@@ -14,6 +14,9 @@ export function runSimulationPresentationTests(): void {
     assert(distance >= 18, 'co-located and nearby patient symbols receive non-overlapping positions');
   }
   assert(source.every((position, index) => position.x === [20, 20, 24, 80][index]), 'visual layout does not mutate simulation patient coordinates');
+  const opdQueue = consultationWaitingPositions(120, 80, 5, 20);
+  assert(opdQueue.length === 5 && opdQueue.every(position => position.y > 80), 'OPD queue markers are laid out below and outside the consultation-room bounds');
+  assert(new Set(opdQueue.map(position => `${position.x},${position.y}`)).size === opdQueue.length, 'multiple queued patients receive distinct waiting positions outside the consultation room');
   const roles: Role[] = ['doctor', 'nurse', 'tech', 'admin'];
   const symbols = roles.map(staffSymbolForRole);
   assert(new Set(symbols).size === roles.length, 'doctor, nurse, technician and admin have distinct staff symbols');

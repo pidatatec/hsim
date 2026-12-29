@@ -8,6 +8,19 @@ export interface PatientMarkerPosition {
 
 export type StaffSymbol = 'doctor' | 'nurse' | 'technician' | 'admin';
 
+/** Places OPD queue markers below the consultation-room bounds in a compact waiting strip. */
+export function consultationWaitingPositions(width: number, height: number, count: number, spacing = 22): PatientMarkerPosition[] {
+  const total = Math.max(0, Math.floor(count));
+  if (!total) return [];
+  const gap = Math.max(8, spacing);
+  const columns = Math.max(1, Math.floor(Math.max(gap, width - 12) / gap));
+  return Array.from({ length: total }, (_, index) => ({
+    id: index,
+    x: 6 + (index % columns) * gap,
+    y: height + gap + Math.floor(index / columns) * gap,
+  }));
+}
+
 export function staffSymbolForRole(role: Role): StaffSymbol {
   switch (role) {
     case 'doctor': return 'doctor';
