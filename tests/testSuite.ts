@@ -1,5 +1,11 @@
 import { runSimulationTests } from './simulation.test';
 import { runStaffEmptyStateTests } from './staff-empty-state.test';
 import { runStaffAssignmentTests } from './staff-assignment.test';
-runSimulationTests();runStaffEmptyStateTests();runStaffAssignmentTests();
-console.log('Tests passed: simulation behavior, all five Staff filters, place-ID assignments, editing, and JSON persistence.');
+import { runSimulationMetricsTests } from './simulation-metrics.test';
+import { runSimulationExportTests } from './simulation-export.test';
+import { runModelValidationTests } from './model-validation.test';
+import { runEndToEndTests } from './end-to-end.test';
+import { runStaffManagementTests } from './staff-management.test';
+import { runSimulationPresentationTests } from './simulation-presentation.test';
+runSimulationTests();runStaffEmptyStateTests();runStaffAssignmentTests();runStaffManagementTests();runSimulationMetricsTests();runSimulationExportTests();runSimulationPresentationTests();runModelValidationTests();runEndToEndTests();
+console.log('Tests passed: simulation behavior, assignments, analytics, exports, validation/migration, and end-to-end hospital workflows.');

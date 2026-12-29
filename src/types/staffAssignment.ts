@@ -10,6 +10,12 @@ export function parseAssignedPlaceId(value:FormDataEntryValue|null):number|null 
  const id=Number(value);
  return Number.isSafeInteger(id)?id:null;
 }
+export function resolveStaffAssignment(role:Role,requestedId:number|null,currentId:number|null|undefined,places:Place[]):number|null {
+ if(requestedId===null)return null;
+ if(currentId!=null&&Number(currentId)===requestedId)return requestedId;
+ if(places.some(place=>place.id===requestedId&&isRoleEligibleAtPlace(role,place)))return requestedId;
+ return currentId==null?null:Number(currentId);
+}
 export function resolveAssignedPlaceName(staff:Pick<Staff,'assigned'>,places:Place[]):string {
  if(staff.assigned===null||staff.assigned===undefined)return'Unassigned';
  return places.find(place=>place.id===Number(staff.assigned))?.name??`Unavailable place (${staff.assigned})`;

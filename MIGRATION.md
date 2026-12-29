@@ -54,3 +54,19 @@ Staff filters now show role-specific empty-state text and descriptions. The All 
 ## Staff assignment form values
 
 Configuration selects now initialize from the form target and retain the user's native selection for `FormData` submission. Staff assignment options store place IDs, and role-specific eligible locations match the Assign workflow. Empty assignment values normalize to `null`; selected IDs normalize to numbers. The Staff tab resolves numeric IDs to place names and distinguishes an unknown/deleted place ID from an unassigned record. Browser autosave and model JSON save/load continue to persist the numeric `assigned` field. Regression tests cover OPD, ward, lab and pharmacy assignments, editing, null handling, ID zero, JSON round trips, and Assignments menu selection modes.
+
+Role mappings are now explicit across the Assignments menu, staff editor, bulk auto-assignment, CSV import, and runtime lookup: doctors to OPD, technicians to Lab, admins to Pharmacy, and nurses to Ward. Legacy unsupported and orphaned assignment IDs remain visible and are preserved on an untouched staff edit; newly selected assignments must match the role mapping. These restrictions reflect the current engine paths and do not add workflow behavior.
+
+## Simulation analytics
+
+The Live panel derives waiting times, staff utilization, and bed occupancy from the engine event log. Queue waits pair each queue-entry with the next service-start at that place, or ward admission for a ward queue. Current unfinished queue waits are reported as ongoing elapsed waits. Average, maximum, and nearest-rank 90th percentile include completed and ongoing periods without counting an entry twice.
+
+Service-start and service-finish events carry the selected staff ID. Staff service time is the simulated interval between those events, plus accrued time for a service still in progress. Utilization divides that work by the staff record's on-shift simulation time multiplied by its configured staff-pool count. Off-shift time is excluded. Doctor, technician, and admin service utilization is reported per assigned service staff record; nurses are reported through ward on-shift staffing and configured capacity instead.
+
+Ward admissions and bed-release events drive an occupancy history. Current occupied beds come from current admitted patients; the history also supports time-weighted occupancy. Menu exports distinguish the full raw event log (*-events.csv) from a calculated analytics summary (*-analytics.csv). The event log is retained for the full run so historical calculations and raw exports are not silently truncated; as with the existing retained patient list, memory use grows with long simulations.
+
+## Model validation and migration
+
+Model JSON is validated at autosave, browser-save, file-import, file-export, and startup boundaries. Places and staff must be arrays; IDs must be unique non-negative safe integers; place types and staff roles must be known; numeric geometry, capacity, service, group, and settings values must be finite and within supported bounds. Links with missing place references and staff assignments that are orphaned or role-incompatible are retained with warnings rather than dropped. Numeric string IDs and settings are converted to numbers with warnings.
+
+The identifiable unversioned legacy shape, where the format marker is missing, migrates to HSIM-2D. Missing links and DXF data become empty arrays. Missing, null, or malformed settings use the documented emptyModel defaults: start hour 6, lab probability 0.35, pharmacy probability 0.6, admission probability 0.12, walking speed 1.2, and seed 42. Missing required places/staff arrays and invalid numeric or type values are errors. Autosave keeps a previous valid backup and quarantines malformed primary data before recovery overwrites it. No migration is inferred for unknown format markers.
