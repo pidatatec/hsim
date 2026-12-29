@@ -10,7 +10,7 @@ export interface WardStaffingMetric { placeId:number; name:string; totalBeds:num
 export interface OccupancyPoint { time:number; occupiedBeds:number; occupancyPercent:number; }
 export interface BedOccupancyMetrics { totalBeds:number; occupiedBeds:number; availableBeds:number; occupancyPercent:number; timeWeightedOccupancyPercent:number; history:OccupancyPoint[]; }
 export interface PatientFlowPoint { time:number; inHospital:number; waiting:number; }
-export interface SimulationCounts { arrivals:number; inHospital:number; waiting:number; inService:number; admitted:number; discharged:number; }
+export interface SimulationCounts { arrivals:number; inHospital:number; walking:number; waiting:number; inService:number; admitted:number; blocked:number; discharged:number; }
 export interface LengthOfStayMetrics { averageSeconds:number|null; completedPatients:number; }
 export interface DepartmentMetrics { placeId:number; name:string; type:PlaceType; queueLength:number; inService:number; capacity:number|null; occupancy:number; availableCapacity:number|null; utilizationPercent:number|null; averageWaitingSeconds:number; waitingPeriods:number; staffRole:Role|null; assignedStaffUnits:number; onShiftStaffUnits:number; busyStaffUnits:number; availableStaffUnits:number; admittedPatients:number; totalBeds:number; occupiedBeds:number; availableBeds:number; staffedAdmissionCapacity:number; }
 export interface SimulationMetrics { time:number; counts:SimulationCounts; waiting:WaitingMetrics; lengthOfStay:LengthOfStayMetrics; patientFlow:PatientFlowPoint[]; departments:DepartmentMetrics[]; staffUtilization:StaffUtilizationMetric[]; wards:WardStaffingMetric[]; beds:BedOccupancyMetrics; }
@@ -30,7 +30,7 @@ function percentile90(values:number[]):number {if(!values.length)return 0;const 
 
 export function calculateSimulationMetrics(model:Model,snapshot:SimulationSnapshot):SimulationMetrics {
  const startTime=(Number(model.settings.startHour)||0)*3600,endTime=Math.max(startTime,snapshot.time),events=snapshot.events;
- const counts:SimulationCounts={arrivals:snapshot.stats.arrived,inHospital:snapshot.patients.filter(patient=>patient.status!=='discharged').length,waiting:snapshot.stats.waiting,inService:snapshot.stats.inService,admitted:snapshot.stats.admitted,discharged:snapshot.stats.discharged};
+ const counts:SimulationCounts={arrivals:snapshot.stats.arrived,inHospital:snapshot.patients.filter(patient=>patient.status!=='discharged').length,walking:snapshot.patients.filter(patient=>patient.status==='walking').length,waiting:snapshot.stats.waiting,inService:snapshot.stats.inService,admitted:snapshot.stats.admitted,blocked:snapshot.stats.blocked,discharged:snapshot.stats.discharged};
  const pendingWaits=new Map<string,number[]>(),waitDurations:number[]=[];
  for(const event of events){if(event.patientId===null||event.placeId===null)continue;const key=waitKey(event.patientId,event.placeId);
   if(event.type==='queue-enter'){const entries=pendingWaits.get(key)||[];entries.push(event.time);pendingWaits.set(key,entries)}
