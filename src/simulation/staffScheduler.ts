@@ -6,7 +6,7 @@ export function isStaffOnShift(staff:Pick<Staff,'shift'>,time:number):boolean {
  const windows:Record<string,[number,number]>={morning:[6,14],day:[8,16],evening:[14,22],night:[22,6]};
  const w=windows[shift];return !!w&&(w[0]<w[1]?hour>=w[0]&&hour<w[1]:hour>=w[0]||hour<w[1]);
 }
-export function activeStaff(model:Model,place:Place,time:number,role:Staff['role']):Staff[]{return model.staff.filter(s=>s.role===role&&s.assigned===place.id&&isStaffOnShift(s,time)&&s.count>0)}
+export function activeStaff(model:Model,place:Place,time:number,role:Staff['role']):Staff[]{return model.staff.filter(s=>s.role===role&&s.assigned!=null&&Number(s.assigned)===place.id&&isStaffOnShift(s,time)&&s.count>0)}
 export function staffUnits(staff:Staff[]):number{return staff.reduce((n,s)=>n+Math.max(0,Math.floor(Number(s.count)||0)),0)}
 export function hasStaffServiceRange(staff:Staff):boolean {const min=Number(staff.min),max=Number(staff.max);return Number.isFinite(min)&&Number.isFinite(max)&&min>=0&&max>=0&&(min>0||max>0)}
 export function staffEfficiencyMultiplier(staff:Staff):number{return staff.efficiency==='high'?.8:staff.efficiency==='low'?1.25:1;}
