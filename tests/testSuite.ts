@@ -12,5 +12,6 @@ import { runSimulationControlTests } from './simulation-controls.test';
 import { runChairGroupTests } from './chair-groups.test';
 import { runPatientJourneyTests } from './patient-journey.test';
 import { runDepartmentMonitoringTests } from './department-monitoring.test';
-runSimulationTests();runStaffEmptyStateTests();runStaffAssignmentTests();runStaffManagementTests();runSimulationMetricsTests();runSimulationExportTests();runSimulationPresentationTests();runReceptionWorkflowTests();runSimulationControlTests();runChairGroupTests();runModelValidationTests();runEndToEndTests();runPatientJourneyTests();runDepartmentMonitoringTests();
+import { runPatientTreatmentPlanTests } from './patient-treatment-plans.test';
+runSimulationTests();runStaffEmptyStateTests();runStaffAssignmentTests();runStaffManagementTests();runSimulationMetricsTests();runSimulationExportTests();runSimulationPresentationTests();runReceptionWorkflowTests();runSimulationControlTests();runChairGroupTests();runModelValidationTests();runEndToEndTests();runPatientJourneyTests();runDepartmentMonitoringTests();runPatientTreatmentPlanTests();
 console.log('Tests passed: simulation behavior, assignments, analytics, exports, validation/migration, and end-to-end hospital workflows.');

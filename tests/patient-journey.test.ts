@@ -5,7 +5,7 @@ import type { Patient, SimEvent, SimulationSnapshot } from '../src/simulation/si
 function assert(condition: unknown, message: string): asserts condition { if (!condition) throw new Error(message); }
 const place=(id:number,type:Place['type'],name:string):Place=>({id,type,name,x:0,y:0,w:10,h:10,groups:[]});
 const event=(id:number,time:number,type:SimEvent['type'],placeId:number|null,staffId?:number,detail?:string):SimEvent=>({id,time,type,patientId:2,placeId,staffId,detail});
-function patient(status:Patient['status'],placeId:number|null,stage:Patient['stage']='opd'):Patient{return{id:2,generatorId:1,status,stage,placeId,fromPlaceId:null,targetPlaceId:placeId,x:0,y:0,route:[],routeIndex:0,remainingWalk:0,serviceRemaining:10,admittedUntil:null,needsLab:false,needsPharmacy:false,needsAdmission:false,createdAt:100};}
+function patient(status:Patient['status'],placeId:number|null,stage:Patient['stage']='opd'):Patient{return{id:2,generatorId:1,status,stage,treatmentPlan:[],placeId,fromPlaceId:null,targetPlaceId:placeId,x:0,y:0,route:[],routeIndex:0,remainingWalk:0,serviceRemaining:10,admittedUntil:null,needsLab:false,needsPharmacy:false,needsAdmission:false,createdAt:100};}
 function snapshot(time:number,events:SimEvent[],current:Patient,queues:Record<number,number[]>):SimulationSnapshot{return{time,running:false,patients:[current],events,queues,stats:{arrived:1,discharged:0,admitted:0,waiting:current.status==='waiting'?1:0,inService:current.status==='being-served'?1:0,blocked:current.status==='blocked'?1:0}};}
 
 export function runPatientJourneyTests():void{

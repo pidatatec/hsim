@@ -1,4 +1,5 @@
 import type { Role } from '../../types/model';
+import { capacityMarkerPositions } from './groupLayout';
 
 export interface PatientMarkerPosition {
   id: number;
@@ -8,17 +9,37 @@ export interface PatientMarkerPosition {
 
 export type StaffSymbol = 'doctor' | 'nurse' | 'technician' | 'admin';
 
-/** Places OPD queue markers below the consultation-room bounds in a compact waiting strip. */
+/** Places OPD queue markers inside the configured consultation-room bounds. */
 export function consultationWaitingPositions(width: number, height: number, count: number, spacing = 22): PatientMarkerPosition[] {
   const total = Math.max(0, Math.floor(count));
   if (!total) return [];
-  const gap = Math.max(8, spacing);
-  const columns = Math.max(1, Math.floor(Math.max(gap, width - 12) / gap));
-  return Array.from({ length: total }, (_, index) => ({
-    id: index,
-    x: 6 + (index % columns) * gap,
-    y: height + gap + Math.floor(index / columns) * gap,
-  }));
+  const positions = capacityMarkerPositions(total, width, height, 6);
+  return positions.map((position, id) => ({ ...position, id }));
+}
+
+/** Retains each queued patient's seat while assigning newcomers to the lowest free seat. */
+export function assignStableQueueSeats(patientIds: readonly number[], previous: ReadonlyMap<number, number>, seatCount: number): Map<number, number> {
+  const present = new Set(patientIds), assigned = new Map<number, number>(), occupied = new Set<number>(), capacity = Math.max(0, Math.floor(seatCount));
+  for (const id of patientIds) {
+    const seat = previous.get(id);
+    if (seat !== undefined && seat >= 0 && seat < capacity && !occupied.has(seat)) { assigned.set(id, seat); occupied.add(seat); }
+  }
+  let nextSeat = occupied.size ? Math.max(...occupied) + 1 : 0;
+  for (const id of patientIds) {
+    if (assigned.has(id)) continue;
+    let seat = nextSeat;
+    while (occupied.has(seat) && seat < capacity) seat++;
+    if (seat >= capacity) { seat = 0; while (occupied.has(seat) && seat < capacity) seat++; }
+    assigned.set(id, seat);
+    occupied.add(seat);
+    nextSeat = seat + 1;
+  }
+  return new Map([...assigned].filter(([id]) => present.has(id)));
+}
+
+/** Keeps established waiters in their seats while allowing new arrivals to finish their approach. */
+export function shouldUseQueueSeat(from: {x:number;y:number}|undefined, to: {x:number;y:number}|undefined, progress: number): boolean {
+  return !from || !to || from.x === to.x && from.y === to.y || progress >= 1;
 }
 
 export function staffSymbolForRole(role: Role): StaffSymbol {
